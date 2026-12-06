@@ -37,6 +37,18 @@ public class GroupService(
         uow.Groups.Add(group);
         uow.Save();
 
+        if (uow.Users is not null && uow.Users.GetById(currentUserId) is null)
+        {
+            uow.Users.Add(new User
+            {
+                Id = currentUserId,
+                FirstName = "User",
+                LastName = currentUserId.ToString(),
+                Email = $"user{currentUserId}@splitwise.local"
+            });
+            uow.Save();
+        }
+
         uow.GroupMembers.Add(new GroupMember
         {
             GroupId = group.Id,
