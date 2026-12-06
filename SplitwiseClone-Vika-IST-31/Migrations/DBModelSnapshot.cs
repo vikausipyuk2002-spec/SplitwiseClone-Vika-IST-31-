@@ -227,7 +227,8 @@ namespace SplitwiseClone_Vika_IST_31_.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp with time zone");
@@ -236,19 +237,58 @@ namespace SplitwiseClone_Vika_IST_31_.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("GroupId")
+                    b.Property<decimal>("ExchangeRate")
+                        .HasColumnType("numeric");
+
+                    b.Property<int?>("GroupId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("PaidByUserId")
-                        .HasColumnType("integer");
+                    b.Property<bool>("IsPayment")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("OriginalAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("OriginalCurrency")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GroupId");
 
-                    b.HasIndex("PaidByUserId");
-
                     b.ToTable("Expenses");
+                });
+
+            modelBuilder.Entity("SplitwiseClone.Models.ExpenseParticipant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ExpenseId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("OwedShare")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("PaidShare")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpenseId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ExpenseParticipants");
                 });
 
             modelBuilder.Entity("SplitwiseClone.Models.Group", b =>
@@ -258,6 +298,10 @@ namespace SplitwiseClone_Vika_IST_31_.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -271,36 +315,22 @@ namespace SplitwiseClone_Vika_IST_31_.Migrations
                     b.ToTable("Groups");
                 });
 
-            modelBuilder.Entity("SplitwiseClone.Models.Payment", b =>
+            modelBuilder.Entity("SplitwiseClone.Models.GroupMember", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("GroupId")
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTime>("Date")
+                    b.Property<DateTime>("JoinedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("FromUserId")
-                        .HasColumnType("integer");
+                    b.HasKey("GroupId", "UserId");
 
-                    b.Property<string>("Note")
-                        .HasColumnType("text");
+                    b.HasIndex("UserId");
 
-                    b.Property<int>("ToUserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FromUserId");
-
-                    b.HasIndex("ToUserId");
-
-                    b.ToTable("Payments");
+                    b.ToTable("GroupMembers");
                 });
 
             modelBuilder.Entity("SplitwiseClone.Models.User", b =>
@@ -384,37 +414,52 @@ namespace SplitwiseClone_Vika_IST_31_.Migrations
                     b.HasOne("SplitwiseClone.Models.Group", "Group")
                         .WithMany()
                         .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("SplitwiseClone.Models.ExpenseParticipant", b =>
+                {
+                    b.HasOne("SplitwiseClone.Models.Expense", "Expense")
+                        .WithMany("Participants")
+                        .HasForeignKey("ExpenseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SplitwiseClone.Models.User", "PaidByUser")
+                    b.HasOne("SplitwiseClone.Models.User", "User")
                         .WithMany()
-                        .HasForeignKey("PaidByUserId")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Expense");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SplitwiseClone.Models.GroupMember", b =>
+                {
+                    b.HasOne("SplitwiseClone.Models.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SplitwiseClone.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Group");
 
-                    b.Navigation("PaidByUser");
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SplitwiseClone.Models.Payment", b =>
+            modelBuilder.Entity("SplitwiseClone.Models.Expense", b =>
                 {
-                    b.HasOne("SplitwiseClone.Models.User", "FromUser")
-                        .WithMany()
-                        .HasForeignKey("FromUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SplitwiseClone.Models.User", "ToUser")
-                        .WithMany()
-                        .HasForeignKey("ToUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("FromUser");
-
-                    b.Navigation("ToUser");
+                    b.Navigation("Participants");
                 });
 #pragma warning restore 612, 618
         }

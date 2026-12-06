@@ -34,8 +34,8 @@ public class GroupsController(IGroupService groupService, IBalanceService balanc
     }
 
     [HttpPost("{groupId:int}/expenses")]
-    public IActionResult AddExpense(int groupId, [FromBody] CreateExpenseDto dto)
-        => Ok(groupService.AddExpense(groupId, dto, GetCurrentUserId()));
+    public async Task<IActionResult> AddExpense(int groupId, [FromBody] CreateExpenseDto dto, CancellationToken ct)
+        => Ok(await groupService.AddExpenseAsync(groupId, dto, GetCurrentUserId(), ct));
 
     [HttpGet("{groupId:int}/balances")]
     public IActionResult GetBalances(int groupId)

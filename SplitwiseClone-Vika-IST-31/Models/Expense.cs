@@ -8,6 +8,12 @@ public class Expense
 
     public decimal Amount { get; set; }
 
+    public decimal OriginalAmount { get; set; }
+
+    public string OriginalCurrency { get; set; } = "UAH";
+
+    public decimal ExchangeRate { get; set; } = 1m;
+
     public DateTime Date { get; set; } = DateTime.UtcNow;
 
     public bool IsPayment { get; set; }

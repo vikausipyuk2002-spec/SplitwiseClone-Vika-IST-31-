@@ -15,6 +15,7 @@ public class GroupAndBalanceServiceTests
     private readonly Mock<IRepository<GroupMember>> _members = new();
     private readonly Mock<IRepository<Expense>> _expenses = new();
     private readonly Mock<IRepository<ExpenseParticipant>> _participants = new();
+    private readonly Mock<IExchangeRateProvider> _rates = new();
 
     public GroupAndBalanceServiceTests()
     {
@@ -27,30 +28,25 @@ public class GroupAndBalanceServiceTests
     [Fact]
     public void GetGroupById_MissingGroup_ThrowsGroupNotFoundException()
     {
-        // Arrange
         _groups.Setup(r => r.GetById(99)).Returns((Group?)null!);
-        var service = new GroupService(_uow.Object);
+        var service = new GroupService(_uow.Object, _rates.Object);
 
-        // Act & Assert
         Assert.Throws<GroupNotFoundException>(() => service.GetGroupById(99, currentUserId: 1));
     }
 
     [Fact]
     public void GetGroupById_UserNotInGroup_ThrowsUserNotInGroupException()
     {
-        // Arrange: група 42 існує, але в ній лише користувач 1, а питає користувач 2 (IDOR)
         _groups.Setup(r => r.GetById(42)).Returns(new Group { Id = 42, Name = "Trip" });
         _members.Setup(r => r.GetAll()).Returns([new GroupMember { GroupId = 42, UserId = 1 }]);
-        var service = new GroupService(_uow.Object);
+        var service = new GroupService(_uow.Object, _rates.Object);
 
-        // Act & Assert
         Assert.Throws<UserNotInGroupException>(() => service.GetGroupById(42, currentUserId: 2));
     }
 
     [Fact]
     public void GetGroupBalances_InAnyGroup_SumToZero()
     {
-        // Arrange: Піца 1000 грн — Аліса (1) заплатила 600, Боб (2) заплатив 400, їли четверо по 250
         _groups.Setup(r => r.GetById(1)).Returns(new Group { Id = 1, Name = "Pizza" });
         _members.Setup(r => r.GetAll()).Returns(
         [
@@ -80,19 +76,16 @@ public class GroupAndBalanceServiceTests
     [Fact]
     public void SettleUp_ValidPayment_CreatesExpenseWithIsPaymentTrue()
     {
-        // Arrange
         _groups.Setup(r => r.GetById(1)).Returns(new Group { Id = 1, Name = "Trip" });
         _members.Setup(r => r.GetAll()).Returns(
         [
             new GroupMember { GroupId = 1, UserId = 1 },
             new GroupMember { GroupId = 1, UserId = 2 }
         ]);
-        var service = new GroupService(_uow.Object);
+        var service = new GroupService(_uow.Object, _rates.Object);
 
-        // Act
         var settlement = service.SettleUp(1, new CreateSettlementDto(ToUserId: 2, Amount: 250m), currentUserId: 1);
 
-        // Assert
         Assert.True(settlement.IsPayment);
         Assert.Equal(250m, settlement.Amount);
         _expenses.Verify(r => r.Add(It.Is<Expense>(e => e.IsPayment)), Times.Once);

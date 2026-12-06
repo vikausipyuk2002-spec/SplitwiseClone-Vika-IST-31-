@@ -14,6 +14,7 @@ public class GlobalExceptionHandler(IProblemDetailsService problems) : IExceptio
             NotFoundException => (StatusCodes.Status404NotFound, "Resource Not Found"),
             ConflictException => (StatusCodes.Status409Conflict, "Business Conflict"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            ExchangeRateUnavailableException => (StatusCodes.Status503ServiceUnavailable, "Service Unavailable"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
         };
 
@@ -26,6 +27,12 @@ public class GlobalExceptionHandler(IProblemDetailsService problems) : IExceptio
                 Status = status,
                 Title = title,
                 Detail = ex.Message
+            },
+            CustomValidationException cve => new ProblemDetails
+            {
+                Status = status,
+                Title = title,
+                Detail = string.Join("; ", cve.Errors)
             },
             _ => new ProblemDetails
             {

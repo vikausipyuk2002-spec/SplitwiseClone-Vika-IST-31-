@@ -12,28 +12,27 @@ var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// База даних та Identity API (дає готові /register, /login, /refresh з Bearer-токенами)
 builder.Services.AddDbContext<DB>(options => options.UseNpgsql(connectionString));
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<IdentityUser>()
     .AddEntityFrameworkStores<DB>();
 
-// Репозиторії та сервіси
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<IExchangeRateProvider, NbuExchangeRateProvider>()
+    .AddStandardResilienceHandler();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<IBalanceService, BalanceService>();
 
-// Валідація та глобальна обробка помилок (ProblemDetails)
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Контролери з автоматичним фільтром валідації
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
 
-// CORS з конфігурації
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:3000", "https://localhost:3000"];
 
@@ -61,6 +60,7 @@ builder.Services.AddSwaggerGen(c =>
         [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
     });
 });
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
