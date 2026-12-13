@@ -62,12 +62,16 @@ public class ExpensesController(IReceiptService receiptService) : ControllerBase
 
     private int GetCurrentUserId()
     {
-        var claim = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? throw new UnauthorizedAccessException("Користувач не авторизований.");
+        var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(claim))
+            throw new UnauthorizedAccessException("User ID claim is missing.");
 
-        if (int.TryParse(claim, out var intId))
-            return intId;
+        if (int.TryParse(claim, out var userId))
+            return userId;
 
-        return Math.Abs(claim.GetHashCode());
+        if (Guid.TryParse(claim, out var guid))
+            return BitConverter.ToInt32(guid.ToByteArray(), 0) & 0x7FFFFFFF;
+
+        throw new UnauthorizedAccessException("Invalid User ID claim.");
     }
 }
