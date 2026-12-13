@@ -253,6 +253,15 @@ namespace SplitwiseClone_Vika_IST_31_.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("ReceiptContentType")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReceiptFileName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReceiptKey")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GroupId");

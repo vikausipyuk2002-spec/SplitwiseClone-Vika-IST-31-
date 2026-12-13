@@ -21,11 +21,17 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<IExchangeRateProvider, NbuExchangeRateProvider>()
     .AddStandardResilienceHandler();
 
+builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IReceiptFileValidator, ReceiptFileValidator>();
+builder.Services.AddSingleton<IFileStorageService, S3FileStorageService>();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<IBalanceService, BalanceService>();
+builder.Services.AddScoped<IReceiptService, ReceiptService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 builder.Services.AddProblemDetails();

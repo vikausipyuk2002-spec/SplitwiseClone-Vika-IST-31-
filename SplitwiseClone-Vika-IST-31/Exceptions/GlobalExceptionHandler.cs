@@ -11,10 +11,15 @@ public class GlobalExceptionHandler(IProblemDetailsService problems) : IExceptio
         {
             ValidationException => (StatusCodes.Status400BadRequest, "Validation Failure"),
             CustomValidationException => (StatusCodes.Status400BadRequest, "Validation Failure"),
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             NotFoundException => (StatusCodes.Status404NotFound, "Resource Not Found"),
             ConflictException => (StatusCodes.Status409Conflict, "Business Conflict"),
-            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge }
+                => (StatusCodes.Status413PayloadTooLarge, "Payload Too Large"),
+            InvalidDataException => (StatusCodes.Status413PayloadTooLarge, "Payload Too Large"),
             ExchangeRateUnavailableException => (StatusCodes.Status503ServiceUnavailable, "Service Unavailable"),
+            StorageUnavailableException => (StatusCodes.Status503ServiceUnavailable, "Service Unavailable"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
         };
 

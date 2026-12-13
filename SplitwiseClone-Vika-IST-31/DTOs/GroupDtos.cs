@@ -24,7 +24,8 @@ public record ExpenseResponseDto(
     DateTime Date,
     bool IsPayment,
     int? GroupId,
-    List<SplitDto> Participants);
+    List<SplitDto> Participants,
+    bool HasReceipt = false);
 
 public record CreateSettlementDto(int ToUserId, decimal Amount);
 

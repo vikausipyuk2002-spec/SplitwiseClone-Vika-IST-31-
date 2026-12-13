@@ -22,5 +22,13 @@ public class Expense
 
     public Group? Group { get; set; }
 
+    public string? ReceiptKey { get; set; }
+
+    public string? ReceiptContentType { get; set; }
+
+    public string? ReceiptFileName { get; set; }
+
+    public bool HasReceipt => !string.IsNullOrEmpty(ReceiptKey);
+
     public ICollection<ExpenseParticipant> Participants { get; set; } = new List<ExpenseParticipant>();
 }
